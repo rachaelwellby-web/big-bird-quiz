@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Big Bird Emoji Quiz</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #79c4ec;
+        --surface: #ffffff;
+        --surface-soft: #eef7fd;
+        --text: #101418;
+        --dim: #37506a;
+        --border: #c8e2f2;
+        --accent: #d94f26;
+        --on-accent: #ffffff;
+        --good: #256b41;
+        --good-bg: #e3f3e8;
+        --radius: 16px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #123a56;
+          --surface: #1a2b3a;
+          --surface-soft: #22374a;
+          --text: #f2f7fb;
+          --dim: #b3cadd;
+          --border: #33506a;
+          --accent: #ff7a4d;
+          --on-accent: #1a1005;
+          --good: #7fdcab;
+          --good-bg: #1d3d2c;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.45;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      button { font: inherit; cursor: pointer; }
+      button:disabled { opacity: .6; cursor: default; }
+      .wrap { max-width: 48rem; margin: 0 auto; padding: 0 1rem 2.5rem; }
+      .display { font-family: Georgia, "Times New Roman", serif; }
+      header { padding-top: 1.5rem; text-align: center; }
+      header .kicker { margin: 0; font-size: .9rem; font-weight: 600; color: var(--dim); }
+      header h1 {
+        margin: .25rem 0 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(2.6rem, 11vw, 3.4rem);
+        font-weight: 900;
+        line-height: .95;
+        letter-spacing: -.01em;
+      }
+      header .intro { margin: .8rem auto 0; max-width: 28rem; color: var(--dim); }
+      .card {
+        background: var(--surface);
+        border-radius: var(--radius);
+        padding: 1.25rem;
+        box-shadow: 0 2px 10px rgba(16, 52, 80, .18);
+      }
+      .join { max-width: 28rem; margin: 1.5rem auto 0; }
+      .join h2, .board h2 { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.5rem; font-weight: 900; }
+      .join p { margin: .35rem 0 0; font-size: .9rem; color: var(--dim); }
+      .row { display: flex; gap: .5rem; margin-top: 1rem; }
+      .text-input {
+        flex: 1 1 auto; min-width: 0;
+        border: 2px solid var(--border); border-radius: .75rem;
+        background: var(--surface-soft); color: var(--text);
+        padding: .5rem .75rem; font: inherit; font-size: 1rem;
+        outline: none;
+      }
+      .text-input:focus { border-color: var(--accent); }
+      .primary {
+        flex: 0 0 auto; border: 0; border-radius: .75rem;
+        background: var(--accent); color: var(--on-accent);
+        padding: .5rem 1rem; font-weight: 700;
+      }
+      .error { margin: .5rem 0 0; font-size: .9rem; font-weight: 600; color: var(--accent); }
+      .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+      .chip-btn {
+        border: 0; border-radius: 999px; background: var(--surface-soft);
+        color: var(--text); padding: .45rem .8rem; font-size: .9rem; font-weight: 700;
+        min-height: 2.5rem;
+      }
+      .collective-preview { margin-top: 1rem; font-weight: 700; }
+      .board { margin-top: 1.5rem; }
+      .board-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; }
+      .board-head .note { font-size: .9rem; font-weight: 600; color: var(--dim); }
+      .collective { margin-top: .75rem; border-radius: .75rem; background: var(--surface-soft); padding: .85rem 1rem; }
+      .collective .big { margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 1.25rem; font-weight: 900; }
+      .bar { display: block; margin-top: .5rem; height: 1rem; border-radius: 999px; background: var(--surface); overflow: hidden; }
+      .bar > span { display: block; height: 100%; border-radius: 999px; background: var(--accent); transition: width .5s ease; }
+      .bar.small { height: .85rem; margin-top: 0; background: var(--surface-soft); }
+      .bar.small > span { background: var(--good); }
+      .collective .sub { margin: .4rem 0 0; font-size: .9rem; color: var(--dim); }
+      .leaderboard { list-style: none; margin: .9rem 0 0; padding: 0; display: grid; gap: .65rem; }
+      .leaderboard li { display: flex; align-items: center; gap: .75rem; }
+      .rank { width: 1.5rem; flex: 0 0 auto; text-align: center; font-family: Georgia, serif; font-size: 1.1rem; font-weight: 900; }
+      .pname { width: 8.5rem; flex: 0 1 auto; min-width: 4.5rem; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .pname.me { color: var(--accent); }
+      .leaderboard .bar { flex: 1 1 auto; min-width: 0; }
+      .pscore { width: 3rem; flex: 0 0 auto; text-align: right; font-weight: 900; }
+      .board-actions { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+      .soft-btn {
+        border: 0; border-radius: .75rem; background: var(--surface-soft);
+        color: var(--text); padding: .5rem .9rem; font-size: .9rem; font-weight: 700;
+        min-height: 2.5rem;
+      }
+      .playing-as { font-size: .9rem; color: var(--dim); }
+      .playing-as strong { color: var(--text); }
+      .link-btn {
+        border: 0; background: none; color: var(--dim); padding: .4rem .2rem;
+        font-size: .9rem; font-weight: 600; text-decoration: underline; text-underline-offset: 2px;
+        min-height: 2.5rem;
+      }
+      .latest { margin: .9rem 0 0; border-top: 1px solid var(--border); padding-top: .75rem; font-size: .9rem; color: var(--dim); }
+      .full-house { margin: .9rem 0 0; border-radius: .75rem; background: var(--good-bg); padding: .6rem .8rem; font-weight: 700; color: var(--good); }
+      .sync-note { margin: .75rem 0 0; font-size: .85rem; color: var(--dim); }
+      .filters { margin-top: 1.5rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+      .filter-btn {
+        border: 0; border-radius: 999px; background: var(--surface); color: var(--text);
+        padding: .5rem 1rem; font-size: .9rem; font-weight: 700; min-height: 2.5rem;
+      }
+      .filter-btn[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+      .grid { margin-top: 1rem; display: grid; gap: 1rem; }
+      @media (min-width: 640px) { .grid { grid-template-columns: 1fr 1fr; } }
+      .clue { padding: 1rem; }
+      .clue.solved { outline: 2px solid var(--good); outline-offset: -2px; }
+      .clue-top { display: flex; align-items: flex-start; gap: .75rem; }
+      .clue-num { font-family: Georgia, serif; font-size: 1.5rem; font-weight: 900; line-height: 1; padding-top: .35rem; }
+      .tokens { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; min-height: 2.75rem; }
+      .tok-emoji { font-size: 2.25rem; line-height: 1; }
+      .tok-letter { font-size: 2.25rem; font-weight: 900; line-height: 1; }
+      .tok-square { display: inline-block; width: 2.25rem; height: 2.25rem; border-radius: 4px; border: 2px solid rgba(0,0,0,.7); }
+      @media (min-width: 640px) { .tok-square { width: 2.5rem; height: 2.5rem; } }
+      .tok-er {
+        display: inline-flex; align-items: center; height: 2.25rem;
+        border-radius: .4rem; background: #c8102e; color: #fff;
+        padding: 0 .4rem; font-size: 1.1rem; font-weight: 900; letter-spacing: -.02em;
+      }
+      .tok-traffic {
+        display: inline-flex; flex-direction: column; align-items: center; justify-content: space-evenly;
+        width: 1.75rem; height: 2.75rem; border-radius: .4rem; background: #2b2f33; padding: .15rem 0;
+        box-shadow: inset 0 0 0 1px rgba(0,0,0,.45);
+      }
+      .tok-traffic span { width: .62rem; height: .62rem; border-radius: 999px; background: #454b51; }
+      .tok-traffic span.lit { background: #22e04a; box-shadow: 0 0 6px 2px rgba(34,224,74,.75); }
+      .tok-chat { display: inline-flex; align-items: center; font-size: 2.25rem; line-height: 1; }
+      .tok-chat .flip { display: inline-block; transform: scaleX(-1); margin-left: -.5rem; }
+      .got-badge {
+        margin-left: auto; flex: 0 0 auto; border-radius: 999px;
+        background: var(--good-bg); color: var(--good);
+        padding: .25rem .65rem; font-size: .75rem; font-weight: 700;
+      }
+      .answer-name { margin: .75rem 0 0; font-size: 1.1rem; font-weight: 700; color: var(--good); }
+      .clue form { margin-top: .75rem; }
+      .clue .row { margin-top: 0; }
+      .meta { margin-top: .4rem; display: flex; align-items: center; gap: .75rem; font-size: .8rem; color: var(--dim); min-height: 2rem; }
+      .hint-btn {
+        border: 0; background: none; color: inherit; padding: .3rem .1rem;
+        font-size: .8rem; font-weight: 600; text-decoration: underline; text-underline-offset: 2px;
+        min-height: 2rem;
+      }
+      .hint-text { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .95rem; letter-spacing: .15em; color: var(--text); }
+      .feedback { margin: .5rem 0 0; font-size: .9rem; font-weight: 600; }
+      .feedback.good { color: var(--good); }
+      .feedback.bad { color: var(--accent); }
+      .solvers { margin-top: .75rem; border-top: 1px solid var(--border); padding-top: .65rem; font-size: .9rem; }
+      .solvers .dim { color: var(--dim); }
+      .solver-chip {
+        display: inline-block; border-radius: 999px; background: var(--surface-soft);
+        padding: .12rem .55rem; margin: .12rem .15rem; font-size: .78rem; font-weight: 700;
+      }
+      .empty { margin-top: 1.5rem; text-align: center; font-weight: 600; }
+      footer { margin-top: 2rem; text-align: center; font-size: .9rem; color: var(--dim); }
+      footer a { color: inherit; font-weight: 600; text-underline-offset: 2px; padding: .35rem 0; display: inline-block; }
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+      }
+      [hidden] { display: none !important; }
+      @media (prefers-reduced-motion: reduce) {
+        .bar > span { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <p class="kicker">Birmingham &amp; Black Country Wildlife Trust's</p>
+        <h1>BIG BIRD<br />Emoji Quiz</h1>
+        <p class="intro">
+          Twenty birds hidden in emoji. No timer and no rush — type a guess,
+          it saves as you go, and come back whenever it comes to you.
+        </p>
+      </header>
+
+      <section id="join" class="card join" hidden>
+        <h2>Who's playing?</h2>
+        <p>
+          Your name goes on the family scoreboard. Use the same name on any
+          device to pick up where you left off. Your guesses stay private —
+          only your name and the clue number are shared when you get one right.
+        </p>
+        <p class="collective-preview" id="join-collective" hidden></p>
+        <form id="join-form">
+          <label class="sr-only" for="player-name">Your name</label>
+          <div class="row">
+            <input id="player-name" class="text-input" type="text" placeholder="Your name"
+              autocomplete="name" maxlength="30" enterkeyhint="go" />
+            <button type="submit" class="primary">Join</button>
+          </div>
+          <p class="error" id="join-error" role="status" hidden></p>
+        </form>
+        <div id="already-playing" hidden>
+          <p>Already playing — tap your name to carry on:</p>
+          <div class="chips" id="player-chips"></div>
+        </div>
+      </section>
+
+      <div id="game" hidden>
+        <section class="card board" aria-label="Family scoreboard">
+          <div class="board-head">
+            <h2>Family scoreboard</h2>
+            <span class="note" id="board-note">Updates as answers land</span>
+          </div>
+          <div class="collective">
+            <p class="big" id="collective-big">Between you: 0/20 birds found</p>
+            <span class="bar" role="img" id="collective-bar-wrap" aria-label="The family has found 0 of 20 birds between them">
+              <span id="collective-bar" style="width:0%"></span>
+            </span>
+            <p class="sub" id="collective-sub"></p>
+          </div>
+          <ol class="leaderboard" id="leaderboard"></ol>
+          <p class="sync-note" id="leaderboard-empty">No scores yet — yours will be the first.</p>
+          <div class="board-actions">
+            <button type="button" class="soft-btn" id="copy-scores">Copy scores for the group chat</button>
+            <span class="playing-as" id="playing-as"></span>
+            <button type="button" class="link-btn" id="switch-player">Not you?</button>
+          </div>
+          <p class="latest" id="latest" hidden></p>
+          <p class="full-house" id="full-house" hidden>
+            All twenty — full house. The Trust is running a prize draw for
+            anyone who emails all 20 answers by Friday 18 December.
+          </p>
+          <p class="sync-note" id="sync-note" role="status" hidden></p>
+        </section>
+
+        <div class="filters" role="group" aria-label="Filter clues">
+          <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">All 20</button>
+          <button type="button" class="filter-btn" data-filter="todo" aria-pressed="false" id="filter-todo">Still to get</button>
+          <button type="button" class="filter-btn" data-filter="got" aria-pressed="false" id="filter-got">Got</button>
+        </div>
+
+        <p class="card empty" id="filter-empty" hidden></p>
+        <div class="grid" id="clue-grid"></div>
+
+        <footer>
+          <p>
+            Quiz by
+            <a href="https://www.bbcwildlife.org.uk/media/11196" target="_blank" rel="noreferrer">Birmingham &amp; Black Country Wildlife Trust</a>.
+            ★ marks whoever got a clue first.
+          </p>
+        </footer>
+      </div>
+    </main>
+
+    <script>
+      "use strict";
+
+      /* The 20 clues from the Trust's poster, transcribed token by token.
+         A token starting with "#" is a coloured square; "ER→" is the red ER
+         sign; bare letters are printed letters. TL-GREEN is a traffic light
+         showing green/go only (the generic emoji lights all three colours,
+         which breaks clue 1's wordplay); CHAT is two heads chatting. */
+      var CLUES = [
+        { tokens: "#111111 #ee3224 TL-GREEN", answer: "Black redstart", variants: ["black redstart"] },
+        { tokens: "👑 🐟 ER→", answer: "Kingfisher", variants: ["kingfisher", "king fisher", "common kingfisher"] },
+        { tokens: "🌾 👂", answer: "Wheatear", variants: ["wheatear", "wheat ear", "northern wheatear"] },
+        { tokens: "🤷‍♀️ 💩", answer: "Hoopoe", variants: ["hoopoe", "eurasian hoopoe"] },
+        { tokens: "#ee3224 🪁", answer: "Red kite", variants: ["red kite"] },
+        { tokens: "#2ed32e 🪵 😘 ER→", answer: "Green woodpecker", variants: ["green woodpecker", "woodpecker"] },
+        { tokens: "🥜 🐣", answer: "Nuthatch", variants: ["nuthatch", "nut hatch", "eurasian nuthatch"] },
+        { tokens: "🐝 💪", answer: "Buzzard", variants: ["buzzard", "common buzzard"] },
+        { tokens: "🥌 🚽", answer: "Curlew", variants: ["curlew", "eurasian curlew"] },
+        { tokens: "#7d8471 T #7d8471 🤫 R 👁️ K", answer: "Great grey shrike", variants: ["great grey shrike", "great gray shrike", "grey shrike", "gray shrike"] },
+        { tokens: "😡 💵", answer: "Crossbill", variants: ["crossbill", "cross bill", "common crossbill", "red crossbill"] },
+        { tokens: "🪂 🔑 T", answer: "Parakeet", variants: ["parakeet", "para keet", "ring necked parakeet", "ringneck parakeet", "rose ringed parakeet"] },
+        { tokens: "🏆 CHAT", answer: "Whinchat", variants: ["whinchat", "whin chat"] },
+        { tokens: "🎶 Th 🏃💨", answer: "Song thrush", variants: ["song thrush"] },
+        { tokens: "#111111 🧢", answer: "Blackcap", variants: ["blackcap", "black cap", "eurasian blackcap"] },
+        { tokens: "🤏 💍 P 💑 R", answer: "Little ringed plover", variants: ["little ringed plover"] },
+        { tokens: "#ffda4d 🔨", answer: "Yellowhammer", variants: ["yellowhammer", "yellow hammer"] },
+        { tokens: "🌬️ 🦈", answer: "Puffin", variants: ["puffin", "atlantic puffin"] },
+        { tokens: "💧 🛤️", answer: "Water rail", variants: ["water rail"] },
+        { tokens: "⛈️ 🛢️", answer: "Storm petrel", variants: ["storm petrel", "european storm petrel"] }
+      ];
+
+      var FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScC6emcfHujFF-KtFI6ZuTg_e99zRJDBrCcSJh-WlIjSDMKUg/formResponse";
+      var SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/1Gh6ZmROYonj1OaBcWBIRS9o66zJNAugdxHObqVL_lqs/export?format=csv&gid=1284229236";
+
+      var NAME_KEY = "bbq-player-name";
+      var LOCAL_SOLVES_KEY = "bbq-local-solves";
+      var PENDING_KEY = "bbq-pending-submissions";
+
+      /* ---------- small helpers ---------- */
+
+      function $(id) { return document.getElementById(id); }
+      function nameKeyOf(name) { return name.trim().replace(/\s+/g, " ").toLowerCase(); }
+      function cleanName(name) { return name.trim().replace(/\s+/g, " ").slice(0, 30); }
+
+      function storageGet(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          return raw == null ? fallback : JSON.parse(raw);
+        } catch (e) { return fallback; }
+      }
+      function storageSet(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode etc. */ }
+      }
+      function storageRemove(key) {
+        try { localStorage.removeItem(key); } catch (e) { /* ignore */ }
+      }
+
+      function normalise(value) {
+        return value.toLowerCase().normalize("NFKD").replace(/[^a-z]/g, "");
+      }
+      function answerKey(value) {
+        return normalise(value.replace(/^the\s+/i, "")).replace(/s$/, "");
+      }
+      function levenshtein(a, b) {
+        var prev = [], i, j;
+        for (j = 0; j <= b.length; j++) prev[j] = j;
+        for (i = 1; i <= a.length; i++) {
+          var cur = [i];
+          for (j = 1; j <= b.length; j++) {
+            var cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+          }
+          prev = cur;
+        }
+        return prev[b.length];
+      }
+      function isCorrect(guess, variants) {
+        var g = answerKey(guess);
+        if (!g) return false;
+        return variants.some(function (variant) {
+          var v = normalise(variant).replace(/s$/, "");
+          if (g === v) return true;
+          var tolerance = v.length >= 12 ? 2 : v.length >= 6 ? 1 : 0;
+          return tolerance > 0 && levenshtein(g, v) <= tolerance;
+        });
+      }
+      function hintPattern(answer) {
+        return answer.split(" ").map(function (word) {
+          return word.charAt(0) + new Array(Math.max(0, word.length - 1) + 1).join("_");
+        }).join("  ");
+      }
+      function timeAgo(ms) {
+        if (!ms) return "";
+        var mins = Math.max(0, Math.round((Date.now() - ms) / 60000));
+        if (mins < 1) return "just now";
+        if (mins < 60) return mins + " min ago";
+        var hours = Math.round(mins / 60);
+        if (hours < 24) return hours + " hr ago";
+        var days = Math.round(hours / 24);
+        return days === 1 ? "yesterday" : days + " days ago";
+      }
+
+      /* ---------- state ---------- */
+
+      var playerName = "";
+      try { playerName = localStorage.getItem(NAME_KEY) || ""; } catch (e) { playerName = ""; }
+      var sheetSolves = [];      // [{name, key, clue, at, order}] from the spreadsheet
+      var sheetLoaded = false;
+      var sheetFailed = false;
+      var filter = "all";
+      var cards = [];            // per-clue DOM refs, built once per player
+
+      function localSolves() {
+        var list = storageGet(LOCAL_SOLVES_KEY, []);
+        return Array.isArray(list) ? list : [];
+      }
+      function rememberLocalSolve(name, clue) {
+        var list = localSolves();
+        var key = nameKeyOf(name);
+        var exists = list.some(function (s) { return nameKeyOf(s.name || "") === key && s.clue === clue; });
+        if (!exists) {
+          list.push({ name: name, clue: clue, at: Date.now() });
+          storageSet(LOCAL_SOLVES_KEY, list);
+        }
+      }
+
+      /* Effective solves = spreadsheet rows merged with solves made on this
+         device that may not have landed in the sheet yet. Deduped per
+         player+clue; sheet order (append order) decides who was first. */
+      function effectiveSolves() {
+        var seen = {};
+        var out = [];
+        sheetSolves.forEach(function (s) {
+          var id = s.key + "|" + s.clue;
+          if (!seen[id]) { seen[id] = true; out.push(s); }
+        });
+        localSolves().forEach(function (s, i) {
+          if (!s || !s.name || !(s.clue >= 1 && s.clue <= 20)) return;
+          var id = nameKeyOf(s.name) + "|" + s.clue;
+          if (!seen[id]) {
+            seen[id] = true;
+            out.push({ name: s.name, key: nameKeyOf(s.name), clue: s.clue, at: s.at || 0, order: 100000 + i });
+          }
+        });
+        return out;
+      }
+      function solversFor(clue, solves) {
+        return solves
+          .filter(function (s) { return s.clue === clue; })
+          .sort(function (a, b) { return a.order - b.order; });
+      }
+      function leaderboardOf(solves) {
+        var byKey = {};
+        solves.forEach(function (s) {
+          if (!byKey[s.key]) byKey[s.key] = { name: s.name, key: s.key, score: 0, lastOrder: 0 };
+          byKey[s.key].score += 1;
+          if (s.order > byKey[s.key].lastOrder) byKey[s.key].lastOrder = s.order;
+        });
+        // Show the current player with the capitalisation they typed.
+        var myKey = playerName ? nameKeyOf(playerName) : "";
+        if (myKey && byKey[myKey]) byKey[myKey].name = playerName;
+        return Object.keys(byKey).map(function (k) { return byKey[k]; })
+          .sort(function (a, b) {
+            return b.score - a.score || a.lastOrder - b.lastOrder || a.name.localeCompare(b.name);
+          });
+      }
+
+      /* ---------- drafts (private, on this device) ---------- */
+
+      function draftsKey() { return "bbq-drafts:" + nameKeyOf(playerName); }
+      function loadDrafts() {
+        var d = storageGet(draftsKey(), {});
+        return d && typeof d === "object" ? d : {};
+      }
+      function saveDraft(clue, text) {
+        var d = loadDrafts();
+        if (text) d[clue] = text; else delete d[clue];
+        storageSet(draftsKey(), d);
+      }
+
+      /* ---------- sharing a correct answer ---------- */
+
+      function pendingList() {
+        var list = storageGet(PENDING_KEY, []);
+        return Array.isArray(list) ? list : [];
+      }
+      function queuePending(name, clue) {
+        var list = pendingList();
+        var exists = list.some(function (p) { return nameKeyOf(p.name || "") === nameKeyOf(name) && p.clue === clue; });
+        if (!exists) { list.push({ name: name, clue: clue }); storageSet(PENDING_KEY, list); }
+      }
+      function clearPending(name, clue) {
+        storageSet(PENDING_KEY, pendingList().filter(function (p) {
+          return !(nameKeyOf(p.name || "") === nameKeyOf(name) && p.clue === clue);
+        }));
+      }
+      function postSolve(name, clue) {
+        var body = new URLSearchParams();
+        body.append("entry.851412828", name);
+        body.append("entry.1997649331", String(clue));
+        return fetch(FORM_URL, {
+          method: "POST",
+          mode: "no-cors",
+          keepalive: true,
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body: body.toString()
+        });
+      }
+      function shareSolve(name, clue) {
+        queuePending(name, clue);
+        postSolve(name, clue).then(function () {
+          clearPending(name, clue);
+          scheduleRefreshes();
+        }).catch(function () {
+          /* stays queued; retried on load, on reconnect and on the poll */
+          updateSyncNote();
+        });
+      }
+      function retryPending() {
+        pendingList().forEach(function (p) {
+          if (p && p.name && p.clue >= 1 && p.clue <= 20) {
+            postSolve(p.name, p.clue).then(function () {
+              clearPending(p.name, p.clue);
+              scheduleRefreshes();
+            }).catch(function () { /* try again later */ });
+          }
+        });
+      }
+
+      /* ---------- reading the shared scoreboard ---------- */
+
+      function parseCsv(text) {
+        var rows = [], row = [], field = "", inQuotes = false, i, c;
+        for (i = 0; i < text.length; i++) {
+          c = text[i];
+          if (inQuotes) {
+            if (c === '"') {
+              if (text[i + 1] === '"') { field += '"'; i++; }
+              else inQuotes = false;
+            } else field += c;
+          } else if (c === '"') {
+            inQuotes = true;
+          } else if (c === ",") {
+            row.push(field); field = "";
+          } else if (c === "\n" || c === "\r") {
+            if (c === "\r" && text[i + 1] === "\n") i++;
+            row.push(field); field = "";
+            rows.push(row); row = [];
+          } else field += c;
+        }
+        if (field !== "" || row.length) { row.push(field); rows.push(row); }
+        return rows;
+      }
+      function parseTimestamp(value) {
+        if (!value) return 0;
+        var m = value.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[ ,]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?/i);
+        if (m) {
+          // UK sheet: day/month/year. If the first part can't be a day-of-month
+          // pairing, fall back to month/day.
+          var a = +m[1], b = +m[2];
+          var day = a, month = b;
+          if (a <= 12 && b > 12) { month = a; day = b; }
+          var hour = m[4] ? +m[4] : 0;
+          if (m[7]) {
+            var pm = m[7].toLowerCase() === "pm";
+            if (pm && hour < 12) hour += 12;
+            if (!pm && hour === 12) hour = 0;
+          }
+          var t = new Date(+m[3], month - 1, day, hour, m[5] ? +m[5] : 0, m[6] ? +m[6] : 0).getTime();
+          return isNaN(t) ? 0 : t;
+        }
+        var parsed = Date.parse(value);
+        return isNaN(parsed) ? 0 : parsed;
+      }
+      function refreshScores() {
+        return fetch(SHEET_CSV_URL + "&_t=" + Date.now(), { cache: "no-store" })
+          .then(function (res) {
+            if (!res.ok) throw new Error("sheet " + res.status);
+            return res.text();
+          })
+          .then(function (text) {
+            var rows = parseCsv(text);
+            var solves = [];
+            rows.forEach(function (row, idx) {
+              if (idx === 0) return; // header: Timestamp, player, clue
+              if (!row || row.length < 3) return;
+              var name = cleanName(row[1] || "");
+              var clue = parseInt(row[2], 10);
+              if (!name || !(clue >= 1 && clue <= 20)) return;
+              solves.push({
+                name: name,
+                key: nameKeyOf(name),
+                clue: clue,
+                at: parseTimestamp(row[0]),
+                order: idx
+              });
+            });
+            sheetSolves = solves;
+            sheetLoaded = true;
+            sheetFailed = false;
+            renderShared();
+          })
+          .catch(function () {
+            sheetFailed = true;
+            renderShared();
+          });
+      }
+      var refreshTimers = [];
+      function scheduleRefreshes() {
+        [2500, 7000, 15000].forEach(function (delay) {
+          refreshTimers.push(setTimeout(refreshScores, delay));
+        });
+      }
+
+      /* ---------- clue tokens ---------- */
+
+      function tokenNode(token) {
+        var span = document.createElement("span");
+        span.setAttribute("aria-hidden", "true");
+        if (token === "TL-GREEN") {
+          span.className = "tok-traffic";
+          for (var i = 0; i < 3; i++) {
+            var lamp = document.createElement("span");
+            if (i === 2) lamp.className = "lit";
+            span.appendChild(lamp);
+          }
+          return span;
+        }
+        if (token === "CHAT") {
+          span.className = "tok-chat";
+          var left = document.createElement("span");
+          left.textContent = "🗣️";
+          var right = document.createElement("span");
+          right.className = "flip";
+          right.textContent = "🗣️";
+          span.appendChild(left);
+          span.appendChild(right);
+          return span;
+        }
+        if (token.charAt(0) === "#") {
+          span.className = "tok-square";
+          span.style.backgroundColor = token;
+          return span;
+        }
+        if (token === "ER→") {
+          span.className = "tok-er";
+          span.textContent = "ER→";
+          return span;
+        }
+        if (/^[A-Za-z]+$/.test(token)) {
+          span.className = "tok-letter";
+          span.textContent = token;
+          return span;
+        }
+        span.className = "tok-emoji";
+        span.textContent = token;
+        return span;
+      }
+
+      /* ---------- clue cards ----------
+         Answer inputs are created once and never re-rendered. The shared
+         scoreboard refresh only touches the solvers line, the badge and —
+         when a clue becomes solved — swaps the form for the answer name,
+         and even that waits until the box isn't focused, so the phone
+         keyboard's composing (underlined) text is never disturbed. */
+
+      function buildCards() {
+        var grid = $("clue-grid");
+        grid.textContent = "";
+        cards = [];
+        var drafts = loadDrafts();
+
+        CLUES.forEach(function (clue, i) {
+          var n = i + 1;
+          var article = document.createElement("article");
+          article.className = "card clue";
+
+          var top = document.createElement("div");
+          top.className = "clue-top";
+          var num = document.createElement("span");
+          num.className = "clue-num";
+          num.textContent = n + ".";
+          var tokens = document.createElement("span");
+          tokens.className = "tokens";
+          tokens.setAttribute("aria-label", "Emoji clue " + n + ": " +
+            clue.tokens.replace("TL-GREEN", "traffic light on green").replace("CHAT", "two heads chatting"));
+          clue.tokens.split(" ").forEach(function (t) { tokens.appendChild(tokenNode(t)); });
+          var badge = document.createElement("span");
+          badge.className = "got-badge";
+          badge.textContent = "Got it ✓";
+          badge.hidden = true;
+          top.appendChild(num);
+          top.appendChild(tokens);
+          top.appendChild(badge);
+          article.appendChild(top);
+
+          var answerName = document.createElement("p");
+          answerName.className = "answer-name";
+          answerName.hidden = true;
+          article.appendChild(answerName);
+
+          var form = document.createElement("form");
+          var label = document.createElement("label");
+          label.className = "sr-only";
+          label.setAttribute("for", "answer-" + n);
+          label.textContent = "Your answer for clue " + n;
+          form.appendChild(label);
+          var row = document.createElement("div");
+          row.className = "row";
+          var input = document.createElement("input");
+          input.id = "answer-" + n;
+          input.className = "text-input";
+          input.type = "text";
+          input.placeholder = "Which bird?";
+          input.maxLength = 60;
+          input.value = drafts[n] || "";
+          input.setAttribute("autocomplete", "off");
+          input.setAttribute("autocorrect", "off");
+          input.setAttribute("autocapitalize", "none");
+          input.setAttribute("spellcheck", "false");
+          input.setAttribute("enterkeyhint", "done");
+          var checkBtn = document.createElement("button");
+          checkBtn.type = "submit";
+          checkBtn.className = "primary";
+          checkBtn.textContent = "Check";
+          checkBtn.setAttribute("aria-label", "Check answer for clue " + n);
+          row.appendChild(input);
+          row.appendChild(checkBtn);
+          form.appendChild(row);
+
+          var meta = document.createElement("div");
+          meta.className = "meta";
+          var savedNote = document.createElement("span");
+          savedNote.setAttribute("aria-live", "polite");
+          savedNote.textContent = drafts[n] ? "Draft saved" : "";
+          var hintBtn = document.createElement("button");
+          hintBtn.type = "button";
+          hintBtn.className = "hint-btn";
+          hintBtn.textContent = "Hint";
+          hintBtn.setAttribute("aria-label", "Hint for clue " + n);
+          var hintText = document.createElement("span");
+          hintText.className = "hint-text";
+          hintText.hidden = true;
+          meta.appendChild(savedNote);
+          meta.appendChild(hintBtn);
+          meta.appendChild(hintText);
+          form.appendChild(meta);
+          article.appendChild(form);
+
+          var feedback = document.createElement("p");
+          feedback.className = "feedback";
+          feedback.setAttribute("role", "status");
+          feedback.hidden = true;
+          article.appendChild(feedback);
+
+          var solvers = document.createElement("div");
+          solvers.className = "solvers";
+          article.appendChild(solvers);
+
+          grid.appendChild(article);
+
+          var card = {
+            n: n, clue: clue, article: article, badge: badge,
+            answerName: answerName, form: form, input: input,
+            savedNote: savedNote, feedback: feedback, solvers: solvers,
+            composing: false, focused: false, solvedShown: false,
+            pendingSolved: false, saveTimer: null
+          };
+          cards.push(card);
+
+          function queueDraftSave() {
+            if (card.saveTimer) clearTimeout(card.saveTimer);
+            card.saveTimer = setTimeout(function () {
+              card.saveTimer = null;
+              if (card.composing) { queueDraftSave(); return; }
+              saveDraft(n, input.value);
+              var note = input.value.trim() ? "Draft saved" : "";
+              if (savedNote.textContent !== note) savedNote.textContent = note;
+            }, 600);
+          }
+          // Typing only ever writes to localStorage (debounced) — it never
+          // re-renders anything, so composition is left alone.
+          input.addEventListener("input", function (event) {
+            if (!feedback.hidden) feedback.hidden = true;
+            var composing = card.composing || event.isComposing === true;
+            if (!composing) {
+              var note = input.value.trim() ? "Saving draft…" : "";
+              if (savedNote.textContent !== note) savedNote.textContent = note;
+              queueDraftSave();
+            }
+          });
+          input.addEventListener("compositionstart", function () {
+            card.composing = true;
+            if (card.saveTimer) { clearTimeout(card.saveTimer); card.saveTimer = null; }
+          });
+          input.addEventListener("compositionend", function () {
+            card.composing = false;
+            var note = input.value.trim() ? "Saving draft…" : "";
+            if (savedNote.textContent !== note) savedNote.textContent = note;
+            queueDraftSave();
+          });
+          input.addEventListener("focus", function () { card.focused = true; });
+          input.addEventListener("blur", function () {
+            card.focused = false;
+            if (!card.composing) {
+              saveDraft(n, input.value);
+              var note = input.value.trim() ? "Draft saved" : "";
+              if (savedNote.textContent !== note) savedNote.textContent = note;
+            }
+            if (card.pendingSolved) {
+              card.pendingSolved = false;
+              showSolved(card);
+            }
+          });
+          hintBtn.addEventListener("click", function () {
+            hintText.textContent = hintPattern(clue.answer);
+            hintText.hidden = false;
+            hintBtn.hidden = true;
+          });
+          form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            submitGuess(card);
+          });
+        });
+      }
+
+      function showSolved(card) {
+        card.solvedShown = true;
+        card.article.classList.add("solved");
+        card.badge.hidden = false;
+        card.form.hidden = true;
+        card.answerName.textContent = card.clue.answer;
+        card.answerName.hidden = false;
+      }
+
+      function submitGuess(card) {
+        var value = card.input.value.trim();
+        if (!value) {
+          card.feedback.textContent = "Type a bird name first — or leave a draft and come back.";
+          card.feedback.className = "feedback bad";
+          card.feedback.hidden = false;
+          return;
+        }
+        saveDraft(card.n, card.input.value);
+        if (isCorrect(value, card.clue.variants)) {
+          var alreadyKnown = solversFor(card.n, effectiveSolves())
+            .some(function (s) { return s.key === nameKeyOf(playerName); });
+          card.feedback.textContent = "Yes! " + card.clue.answer + ".";
+          card.feedback.className = "feedback good";
+          card.feedback.hidden = false;
+          rememberLocalSolve(playerName, card.n);
+          showSolved(card);
+          if (!alreadyKnown) shareSolve(playerName, card.n);
+          renderShared();
+        } else {
+          card.feedback.textContent = "Not that one — draft kept, have another think.";
+          card.feedback.className = "feedback bad";
+          card.feedback.hidden = false;
+        }
+      }
+
+      /* ---------- rendering shared bits (never the inputs) ---------- */
+
+      function renderSolvers(card, solves) {
+        var list = solversFor(card.n, solves);
+        var myKey = nameKeyOf(playerName);
+        var mine = list.some(function (s) { return s.key === myKey; });
+        var others = list.filter(function (s) { return s.key !== myKey; });
+        var box = card.solvers;
+        box.textContent = "";
+        var label = document.createElement("span");
+        label.className = "dim";
+        if (list.length === 0) {
+          label.textContent = "Nobody's got this one yet.";
+          box.appendChild(label);
+          return;
+        }
+        if (mine && others.length === 0) {
+          label.textContent = "You're the only one so far.";
+          box.appendChild(label);
+          return;
+        }
+        label.textContent = mine ? "Also got it: " : "Got it: ";
+        box.appendChild(label);
+        (mine ? others : list).forEach(function (s) {
+          var chip = document.createElement("span");
+          chip.className = "solver-chip";
+          var first = list[0] && list[0].key === s.key;
+          chip.textContent = (first ? "★ " : "") + (s.key === myKey ? playerName : s.name);
+          if (s.at) chip.title = timeAgo(s.at);
+          box.appendChild(chip);
+        });
+      }
+
+      function updateSyncNote() {
+        var note = $("sync-note");
+        var pending = pendingList().length;
+        if (sheetFailed && !sheetLoaded) {
+          note.textContent = "The shared scoreboard couldn't load just now — you can still play, and your correct answers will be shared. It'll keep trying.";
+          note.hidden = false;
+        } else if (pending > 0) {
+          note.textContent = "A correct answer is saved on this device and will join the scoreboard as soon as you're back online.";
+          note.hidden = false;
+        } else {
+          note.hidden = true;
+        }
+      }
+
+      function renderShared() {
+        var solves = effectiveSolves();
+        var board = leaderboardOf(solves);
+        var collective = CLUES.filter(function (_, i) {
+          return solves.some(function (s) { return s.clue === i + 1; });
+        }).length;
+        var myKey = playerName ? nameKeyOf(playerName) : "";
+        var myScore = solves.filter(function (s) { return s.key === myKey; }).length;
+
+        // Join-screen preview (visible before joining)
+        var joinCollective = $("join-collective");
+        if (board.length > 0 || collective > 0) {
+          joinCollective.textContent = "Between the family so far: " + collective + "/20 birds found.";
+          joinCollective.hidden = false;
+        } else {
+          joinCollective.hidden = true;
+        }
+        var already = $("already-playing");
+        var chips = $("player-chips");
+        chips.textContent = "";
+        if (board.length > 0) {
+          already.hidden = false;
+          board.forEach(function (p) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "chip-btn";
+            btn.textContent = p.name + " · " + p.score + "/20";
+            btn.setAttribute("aria-label", "Carry on as " + p.name);
+            btn.addEventListener("click", function () { joinAs(p.name); });
+            chips.appendChild(btn);
+          });
+        } else {
+          already.hidden = true;
+        }
+
+        if (!playerName) return;
+
+        $("collective-big").textContent = "Between you: " + collective + "/20 birds found";
+        $("collective-bar").style.width = (collective / 20 * 100) + "%";
+        $("collective-bar-wrap").setAttribute("aria-label",
+          "The family has found " + collective + " of 20 birds between them");
+        $("collective-sub").textContent = collective === 20
+          ? "Every bird found — the whole flock, together."
+          : (20 - collective) + " still hiding from everyone. Who'll crack the next one?";
+
+        var ol = $("leaderboard");
+        ol.textContent = "";
+        board.forEach(function (p, i) {
+          var li = document.createElement("li");
+          var rank = document.createElement("span");
+          rank.className = "rank";
+          rank.textContent = i === 0 && p.score > 0 ? "★" : String(i + 1);
+          var name = document.createElement("span");
+          name.className = "pname" + (p.key === myKey ? " me" : "");
+          name.textContent = p.name + (p.key === myKey ? " (you)" : "");
+          var bar = document.createElement("span");
+          bar.className = "bar small";
+          bar.setAttribute("role", "img");
+          bar.setAttribute("aria-label", p.name + " has " + p.score + " of 20");
+          var fill = document.createElement("span");
+          fill.style.width = (p.score / 20 * 100) + "%";
+          bar.appendChild(fill);
+          var score = document.createElement("span");
+          score.className = "pscore";
+          score.textContent = p.score + "/20";
+          li.appendChild(rank);
+          li.appendChild(name);
+          li.appendChild(bar);
+          li.appendChild(score);
+          ol.appendChild(li);
+        });
+        $("leaderboard-empty").hidden = board.length > 0;
+
+        var playingAs = $("playing-as");
+        playingAs.textContent = "";
+        playingAs.appendChild(document.createTextNode("Playing as "));
+        var strong = document.createElement("strong");
+        strong.textContent = playerName;
+        playingAs.appendChild(strong);
+        playingAs.appendChild(document.createTextNode(" · " + myScore + "/20"));
+
+        var latest = solves.slice().sort(function (a, b) { return b.order - a.order; }).slice(0, 3);
+        var latestEl = $("latest");
+        if (latest.length > 0) {
+          latestEl.textContent = "Latest: " + latest.map(function (s) {
+            var who = s.key === myKey ? playerName : s.name;
+            return who + " got #" + s.clue + (s.at ? " " + timeAgo(s.at) : "");
+          }).join(" · ");
+          latestEl.hidden = false;
+        } else {
+          latestEl.hidden = true;
+        }
+
+        $("full-house").hidden = myScore !== 20;
+        $("filter-todo").textContent = "Still to get (" + (20 - myScore) + ")";
+        $("filter-got").textContent = "Got (" + myScore + ")";
+
+        cards.forEach(function (card) {
+          var mine = solves.some(function (s) { return s.clue === card.n && s.key === myKey; });
+          if (mine && !card.solvedShown) {
+            if (card.focused || card.composing || document.activeElement === card.input) {
+              card.pendingSolved = true; // wait until they leave the box
+            } else {
+              showSolved(card);
+            }
+          }
+          renderSolvers(card, solves);
+        });
+        applyFilter(myScore);
+        updateSyncNote();
+      }
+
+      function applyFilter(myScore) {
+        if (typeof myScore !== "number") {
+          var myKey = nameKeyOf(playerName);
+          myScore = effectiveSolves().filter(function (s) { return s.key === myKey; }).length;
+        }
+        var visible = 0;
+        cards.forEach(function (card) {
+          var solved = card.solvedShown || card.pendingSolved;
+          var show = filter === "all" || (filter === "got" ? solved : !solved);
+          card.article.hidden = !show;
+          if (show) visible++;
+        });
+        var empty = $("filter-empty");
+        if (visible === 0) {
+          empty.textContent = filter === "got"
+            ? "None in the bag yet — clue 1 is a good place to start."
+            : "Nothing left here. All twenty done.";
+          empty.hidden = false;
+        } else {
+          empty.hidden = true;
+        }
+      }
+
+      /* ---------- join / switch ---------- */
+
+      function joinAs(name) {
+        playerName = cleanName(name);
+        if (!playerName) return;
+        try { localStorage.setItem(NAME_KEY, playerName); } catch (e) { /* ignore */ }
+        $("join").hidden = true;
+        $("game").hidden = false;
+        buildCards();
+        renderShared();
+        refreshScores();
+      }
+
+      $("join-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var name = cleanName($("player-name").value);
+        if (!name) {
+          var err = $("join-error");
+          err.textContent = "Pop your name in so the family knows who's who.";
+          err.hidden = false;
+          return;
+        }
+        $("join-error").hidden = true;
+        joinAs(name);
+      });
+
+      $("switch-player").addEventListener("click", function () {
+        playerName = "";
+        storageRemove(NAME_KEY);
+        $("game").hidden = true;
+        $("join").hidden = false;
+        $("player-name").value = "";
+        renderShared();
+        refreshScores();
+      });
+
+      document.querySelectorAll(".filter-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          filter = btn.getAttribute("data-filter");
+          document.querySelectorAll(".filter-btn").forEach(function (b) {
+            b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+          });
+          applyFilter();
+        });
+      });
+
+      $("copy-scores").addEventListener("click", function () {
+        var solves = effectiveSolves();
+        var board = leaderboardOf(solves);
+        var collective = CLUES.filter(function (_, i) {
+          return solves.some(function (s) { return s.clue === i + 1; });
+        }).length;
+        var lines = board.map(function (p, i) { return (i + 1) + ". " + p.name + " — " + p.score + "/20"; });
+        var text = "Big Bird Emoji Quiz scores\nBetween us: " + collective + "/20 birds found" +
+          (lines.length ? "\n" + lines.join("\n") : "");
+        var btn = $("copy-scores");
+        function done() {
+          btn.textContent = "Copied ✓";
+          setTimeout(function () { btn.textContent = "Copy scores for the group chat"; }, 2500);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+        } else {
+          fallbackCopy(text, done);
+        }
+      });
+      function fallbackCopy(text, done) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) { /* leave button as-is */ }
+        document.body.removeChild(ta);
+      }
+
+      /* ---------- start ---------- */
+
+      if (playerName) {
+        playerName = cleanName(playerName);
+        $("game").hidden = false;
+        buildCards();
+      } else {
+        $("join").hidden = false;
+      }
+      renderShared();
+      refreshScores();
+      retryPending();
+      setInterval(function () {
+        if (document.visibilityState === "visible") {
+          refreshScores();
+          retryPending();
+        }
+      }, 20000);
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "visible") refreshScores();
+      });
+      window.addEventListener("online", function () {
+        retryPending();
+        refreshScores();
+      });
+    </script>
+  </body>
+</html>
